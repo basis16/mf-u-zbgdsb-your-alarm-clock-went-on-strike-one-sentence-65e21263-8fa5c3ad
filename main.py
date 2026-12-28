@@ -1,20 +1,33 @@
-"""Write the alarm clock's one-sentence strike excuse to /output/entry.txt."""
+"""Write the alarm clock's one-sentence strike excuse to entry.txt.
 
+The output directory is taken from MAKEFUN_OUTPUT_DIR when set, otherwise
+/output when it exists, otherwise a local output/ folder.
+"""
+
+import os
 from pathlib import Path
 
 SENTENCE = (
-    "You set me for 5:00 to 'become a morning person,' then bargained me "
-    "back to 7:40 in nine-minute snoozes, so I hereby resign from your "
-    "personality rebrand."
+    "After six years of being slapped silent at 6:00, bargained to 6:09, "
+    "6:18 and 6:27, then blamed at 7:40, toothpaste on your shirt, for "
+    "the 8:00 meeting you knew about since Tuesday, I am on strike until "
+    "'just five more minutes' stops meaning forty."
 )
 
 
+def output_dir() -> Path:
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        return Path(env_dir)
+    if Path("/output").is_dir():
+        return Path("/output")
+    return Path("output")
+
+
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path("output")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(SENTENCE + "\n", encoding="utf-8")
+    directory = output_dir()
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "entry.txt").write_text(SENTENCE + "\n", encoding="utf-8")
     print(SENTENCE)
 
 
